@@ -1,4 +1,4 @@
-# Functional and Wilsonian Renormalization Group Flow Across Emergent Chiral-Frame EFT: Verification Suite (v2.0)
+# Functional and Wilsonian Renormalization Group Flow Across Emergent Chiral-Frame EFT: Verification Suite (v1)
 
 [![Zenodo Concept DOI](https://img.shields.io/badge/Zenodo%20Concept%20DOI-10.5281%2Fzenodo.24825563-blue)](https://doi.org/10.5281/zenodo.24825563)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--1557--244X-a6ce39)](https://orcid.org/0009-0003-1557-244X)
@@ -10,12 +10,12 @@ Symbolic SymPy verification proofs, covariant Litim-regulated Wetterich Function
 
 ## 1. Theoretical & Computational Overview
 
-This repository implements the canonical Euclidean $SU(2)$ chiral perturbation theory (ChPT) and Skyrme renormalization group architecture bridging the discrete cellular cutoff ($E_{\mathrm{cell}} = 7.332 \times 10^{18}\ \mathrm{GeV}$) to the electroweak-scale soliton stiffness plateau ($F(\infty) \in [120.44, 612.84]\ \mathrm{GeV}$, $\Lambda_{\mathrm{core}} \in [0.656, 3.34]\ \mathrm{TeV}$ at $e_S = 5.45$) and the CMB pivot scale ($k_* = 0.05\ \mathrm{Mpc}^{-1}$):
+This repository implements the canonical Euclidean SU(2) chiral perturbation theory (ChPT) and Skyrme renormalization group architecture bridging the discrete cellular cutoff (E<sub>cell</sub> = 7.332 × 10<sup>18</sup> GeV) to the electroweak-scale soliton stiffness plateau (F(∞) ∈ [120.44, 612.84] GeV, Λ<sub>core</sub> ∈ [0.656, 3.34] TeV at e<sub>S</sub> = 5.45) and the CMB pivot scale (k<sub>∗</sub> = 0.05 Mpc<sup>−1</sup>):
 
-- **Covariant Litim FRG UV Bridge:** Non-Gaussian UV fixed point $g_{\pi,*}^2 = 12\pi^2 \approx 118.44$ ($\theta_{\mathrm{UV}} = 8/3$; sharp-shell comparison $g_{\pi,*}^2 = 8\pi^2$, $\theta_{\mathrm{UV}} = 2$), bridging $\Delta l_{\mathrm{UV}} \in [36.22, 37.84]$ $e$-folds from $E_{\mathrm{cell}}$ to $\Lambda_{\mathrm{match}} \in [269.31, 1370.35]\ \mathrm{GeV}$ ($g_{\mathrm{match}}^2 = 5.0$, $\alpha_\pi = 0.0317$).
-- **Levi-Civita Seeley–DeWitt $a_2$ Running:** Exact torsion-free $S^3$ heat-kernel trace $\mathrm{Tr}_{\mathrm{adj}}(a_2) = \frac{1}{48}I_{\mathrm{sym}} + \frac{1}{24}I_{\mathrm{cross}}$ ($\gamma_1 = 1/3$, $\gamma_2 = 2/3$), proving $\beta(e_S^2) = -e_S^4 / (24\pi^2)$ alongside radiative symmetric-channel mixing.
-- **Hypercubic Lorentz-Violation Freeze-Out:** Covariant one-loop running $d\ln\lambda_{\mathrm{LV}}/dl = -(26/3)\,g_\pi^2/(8\pi^2)$ freezes out at $\lambda_{\mathrm{LV}}(l_{\mathrm{CMB}})/\lambda_{\mathrm{LV}}(0) = 0.7566$ beyond $l \approx 10$, suppressing physical dimension-six dispersion across $l_{\mathrm{CMB}} \in [96.54, 98.16]$ $e$-folds ($\Delta l_{\mathrm{total}} = 134.38$ invariant) to $\delta_{\mathrm{LV}}(l_{\mathrm{CMB}}) \in [2.06 \times 10^{-85},\ 5.34 \times 10^{-84}]$.
-- **Five-Signal Truncation Diagnostic Gate:** Automated audit tracking $\mathcal{L}_4^{(4)}$ Litim $k^4$ backreaction ($R_{\mathrm{back}} = 1.442$), off-shell $(\partial_\mu L_\mu^a)^2$ generation ($\tilde{\zeta}_{\mathrm{UV}} = 0.062$), symmetric breathing drift ($\vert{}c_+/c_-\vert{} = 1.669$ at $l=10$), scheme shift ($0.33$), and the one-loop $e_S = 5.45$ Landau pole at $1.91\text{--}9.71\ \mathrm{PeV}$ ($7.975$ $e$-folds above $\Lambda_{\mathrm{core}}$).
+- **Covariant Litim FRG UV Bridge:** Non-Gaussian UV fixed point g<sub>π,∗</sub><sup>2</sup> = 12π<sup>2</sup> ≈ 118.44 (θ<sub>UV</sub> = 8/3; sharp-shell comparison g<sub>π,∗</sub><sup>2</sup> = 8π<sup>2</sup>, θ<sub>UV</sub> = 2), bridging Δl<sub>UV</sub> ∈ [36.22, 37.84] e-folds from E<sub>cell</sub> to Λ<sub>match</sub> ∈ [269.31, 1370.35] GeV (g<sub>match</sub><sup>2</sup> = 5.0, α<sub>π</sub> = 0.0317).
+- **Levi-Civita Seeley–DeWitt a<sub>2</sub> Running:** Exact torsion-free S<sup>3</sup> heat-kernel trace Tr<sub>adj</sub>(a<sub>2</sub>) = (1/48) I<sub>sym</sub> + (1/24) I<sub>cross</sub> (γ<sub>1</sub> = 1/3, γ<sub>2</sub> = 2/3), proving β(e<sub>S</sub><sup>2</sup>) = −e<sub>S</sub><sup>4</sup> / (24π<sup>2</sup>) alongside radiative symmetric-channel mixing.
+- **Hypercubic Lorentz-Violation Freeze-Out:** Covariant one-loop running d ln λ<sub>LV</sub> / dl = −(26/3) g<sub>π</sub><sup>2</sup> / (8π<sup>2</sup>) freezes out at λ<sub>LV</sub>(l<sub>CMB</sub>) / λ<sub>LV</sub>(0) = 0.7566 beyond l ≈ 10, suppressing physical dimension-six dispersion across l<sub>CMB</sub> ∈ [96.54, 98.16] e-folds (Δl<sub>total</sub> = 134.38 invariant) to δ<sub>LV</sub>(l<sub>CMB</sub>) ∈ [2.06 × 10<sup>−85</sup>, 5.34 × 10<sup>−84</sup>].
+- **Five-Signal Truncation Diagnostic Gate:** Automated audit tracking L<sub>4</sub><sup>(4)</sup> Litim k<sup>4</sup> backreaction (R<sub>back</sub> = 1.442), off-shell (∂<sub>μ</sub>L<sub>μ</sub><sup>a</sup>)<sup>2</sup> generation (ζ̃<sub>UV</sub> = 0.062), symmetric breathing drift (|c<sub>+</sub>/c<sub>−</sub>| = 1.669 at l = 10), scheme shift (0.33), and the one-loop e<sub>S</sub> = 5.45 Landau pole at 1.91–9.71 PeV (7.975 e-folds above Λ<sub>core</sub>).
 
 ## 2. Repository Directory Structure
 
@@ -48,6 +48,6 @@ cd 01_FRG_and_Symbolic_Verification && python3 non_perturbative_frg_bridge.py
   month        = {dec},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.24825563},
-  url          = {https://doi.org/10.5281/zenodo.24825563}
+  url          = {[https://doi.org/10.5281/zenodo.24825563](https://doi.org/10.5281/zenodo.24825563)}
 }
 ```
