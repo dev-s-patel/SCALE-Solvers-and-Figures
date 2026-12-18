@@ -1,8 +1,5 @@
-<<<<<<< HEAD
-# Functional and Wilsonian Renormalization Group Flow Across Emergent Chiral-Frame EFT: Verification Suite (v1)
-=======
 # Functional and Wilsonian Renormalization Group Flow Across Emergent Chiral-Frame EFT: Verification Suite
->>>>>>> 7a02b394b19fb2c066460064bd21f83af8d302b8
+
 
 [![Zenodo Concept DOI](https://img.shields.io/badge/Zenodo%20Concept%20DOI-10.5281%2Fzenodo.24825563-blue)](https://doi.org/10.5281/zenodo.24825563)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--1557--244X-a6ce39)](https://orcid.org/0009-0003-1557-244X)
