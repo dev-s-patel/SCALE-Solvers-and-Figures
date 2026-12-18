@@ -19,7 +19,7 @@ Working in the canonical Euclidean `SU(2)` ChPT/Skyrme normalization matched dir
 
 ## 2. Repository Directory Structure
 
-__FENCE__text
+text
 SCALE-Solvers-and-Figures/
 |-- 01_FRG_and_Symbolic_Verification/
 |   |-- non_perturbative_frg_bridge.py
@@ -28,19 +28,17 @@ SCALE-Solvers-and-Figures/
 |   `-- SCALE_Phase_Diagram.pdf
 |-- .gitattributes
 `-- README.md
-__FENCE__
 
 ## 3. Quick Reproduction
 
 Requires Python 3 with `numpy`, `scipy`, `sympy`, and `matplotlib`:
 
-__FENCE__bash
+bash
 cd 01_FRG_and_Symbolic_Verification && python3 non_perturbative_frg_bridge.py
-__FENCE__
 
 ## 4. Citation
 
-__FENCE__bibtex
+bibtex
 @misc{patel2026scale,
   author       = {Patel, Dev S.},
   title        = {{Functional and Wilsonian Renormalization Group Flow, Heat-Kernel Running, and the Ultraviolet-to-Cosmological Bridge Across Emergent Chiral-Frame Effective Field Theory}},
@@ -50,4 +48,3 @@ __FENCE__bibtex
   doi          = {10.5281/zenodo.24825563},
   url          = {https://doi.org/10.5281/zenodo.24825563}
 }
-__FENCE__
