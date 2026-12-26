@@ -97,7 +97,6 @@ def verify_symbolic_identities():
     assert dq2_dp2 == 0 and ddq2_dp2 == 0
 
     q_ddq_dp2 = sp.expand(quad_term.subs({p[i]: 0 for i in range(3)}).subs({ddp[i]: 0 for i in range(3)}).subs({dq[i]: 0 for i in range(3)}))
-    # Isolate bilinear q_i * ddq_i * dp^2 (dropping q^2 * ddq^2 vacuum terms)
     q_ddq_only = sum(sp.diff(sp.diff(q_ddq_dp2, q[i]), ddq[i]).subs({q[j]: 0 for j in range(3)}).subs({ddq[j]: 0 for j in range(3)}) * (-J2_sym) for i in range(3))
     assert sp.simplify(q_ddq_only + sp.Rational(8, 3) * J2_sym * dot(dp, dp) / F_sym**4) == 0
     print(f"True dim-6 L_LV^disp tadpole ratio = {ratio_lv} (cancels Z_pi -> dc_LV/dl = 0) : PASS")
@@ -121,6 +120,7 @@ def beta_frg(g2):
 def solve_implicit_uv_bridge(dl_uv, n_pts=400):
     l_grid = np.linspace(0.0, dl_uv, n_pts)
     g2_grid = np.empty_like(l_grid)
+    u_grid = np.empty_like(l_grid)
     const_rhs = np.log(G_MATCH2) / 2.0 - 0.375 * np.log(1.0 - G_MATCH2 / G_STAR2_LITIM)
     for i, l_val in enumerate(l_grid):
         target = dl_uv - l_val + const_rhs
@@ -128,8 +128,9 @@ def solve_implicit_uv_bridge(dl_uv, n_pts=400):
             g2 = G_STAR2_LITIM * (1.0 - np.exp(u))
             return 0.5 * np.log(g2) - 0.375 * u - target
         u_sol = brentq(res, -120.0, -1e-6)
+        u_grid[i] = u_sol
         g2_grid[i] = G_STAR2_LITIM * (1.0 - np.exp(u_sol))
-    return l_grid, g2_grid
+    return l_grid, g2_grid, u_grid
 
 
 def run_bridge_and_lattice_weld():
@@ -138,12 +139,20 @@ def run_bridge_and_lattice_weld():
     dl_mid = np.log(E_CELL / Lam_mid)
     dl_hi = np.log(E_CELL / Lam_lo)
 
-    pref = (1.0 - G_MATCH2 / G_STAR2_LITIM) * (G_MATCH2 / G_STAR2_LITIM) ** (4.0 / 3.0)
+    # FIX 1: Exact UV fixed-point proximity from Eq. (43):
+    # 1 - g^2(0)/(12 pi^2) = (1 - g_match^2/(12 pi^2)) * (12 pi^2 / g_match^2)^(4/3) * exp(-(8/3) * Delta l_UV)
+    pref = (1.0 - G_MATCH2 / G_STAR2_LITIM) * (G_STAR2_LITIM / G_MATCH2) ** (4.0 / 3.0)
     prox_lo = pref * np.exp(-(8.0 / 3.0) * dl_hi)
     prox_mid = pref * np.exp(-(8.0 / 3.0) * dl_mid)
     prox_hi = pref * np.exp(-(8.0 / 3.0) * dl_lo)
 
-    l_grid, g2_imp = solve_implicit_uv_bridge(dl_mid, n_pts=400)
+    l_grid, g2_imp, u_imp = solve_implicit_uv_bridge(dl_mid, n_pts=400)
+    # Cross-check exact analytical proximity against root-found u_imp[0] = ln(1 - g^2(0)/(12 pi^2))
+    prox_imp_mid = float(np.exp(u_imp[0]))
+    assert abs(prox_imp_mid - prox_mid) / prox_mid < 1e-10, (
+        f"UV proximity mismatch: analytical={prox_mid:.3e} vs implicit={prox_imp_mid:.3e}"
+    )
+
     sol_ode = solve_ivp(
         lambda l, y: [beta_frg(y[0])],
         [dl_mid, 0.0],
@@ -178,7 +187,7 @@ def run_bridge_and_lattice_weld():
     print("\n=== 2. LITIM UV BRIDGE & CAST 4D O(4) WOLFF TRIVIALITY WELD (+1/2) ===")
     print(f"E_cell = {E_CELL:.4e} GeV | Lam_match = [{Lam_lo:.2f}, {Lam_hi:.2f}] GeV (mid {Lam_mid:.2f})")
     print(f"Delta l_UV = [{dl_lo:.2f}, {dl_hi:.2f}] e-folds (mid {dl_mid:.2f}) | Max ODE err = {max_rel_err:.2e}")
-    print(f"Litim UV tuning 1 - g^2(0)/(12pi^2) = [{prox_lo:.3e}, {prox_hi:.3e}] (mid {prox_mid:.3e})")
+    print(f"Litim UV tuning 1 - g^2(0)/(12pi^2) = [{prox_lo:.3e}, {prox_hi:.3e}] (mid {prox_mid:.3e}, exact check PASS)")
     print(f"CAST Wolff fit C = {C_fit:.4f} | Lattice tuning (beta - beta_c) = [{t_lat_lo:.3e}, {t_lat_hi:.3e}] (mid {t_lat_mid:.3e})")
 
     return l_grid, g2_imp, dl_mid, Lam_mid
@@ -236,7 +245,7 @@ def run_diagnostics_and_bypass():
 
     print("\n=== 5. INFLATIONARY HORIZON EXIT vs. LATE-TIME DISPERSION ===")
     print(f"Inflationary exit (H_inf <= 4.6e13 GeV): delta_LV <= {(1/12)*(H_INF_MAX/E_CELL)**2:.3e}")
-    print(f"LHAASO 1.4 PeV (scalar, CAST sync)  : delta_LV  = {(1/12)*(1.4e6/E_CELL)**2:.3e}")
+    print(f"LHAASO 1.4 PeV (scalar, CAST sync)     : delta_LV  = {(1/12)*(1.4e6/E_CELL)**2:.3e}")
     print(f"Present-day CMB photons (T_CMB)        : delta_LV  = {(1/12)*(T_CMB/E_CELL)**2:.3e}")
     print(f"Bare CREST comoving cutoff k_c^bare    : >= {np.pi * 0.05 * (E_CELL / H_INF_MAX):.2e} Mpc^-1 (>> 0.193 Mpc^-1)")
 
@@ -262,7 +271,7 @@ def generate_figures(l_uv_grid, g2_uv_grid, dl_mid, Lam_mid):
     axs[1].axhline(F_MID, color="#0d8585", ls="--", lw=1.3)
     axs[1].set_xlabel(r"UV RG Time $l_{\mathrm{UV}} = \ln(E_{\mathrm{cell}}/k)$")
     axs[1].set_ylabel(r"Running Stiffness $F(k)$ [GeV]")
-    axs[1].set_title(r"(b) Running Stiffness (Requires $10^{-45}$ Bosonic Tuning)", fontweight="bold")
+    axs[1].set_title(r"(b) Running Stiffness (Requires $10^{-41}$ Bosonic Tuning)", fontweight="bold")
     axs[1].grid(True, which="both", alpha=0.25)
     axs[1].legend(fontsize=8.2, loc="upper right")
     plt.tight_layout()
@@ -270,18 +279,29 @@ def generate_figures(l_uv_grid, g2_uv_grid, dl_mid, Lam_mid):
     plt.close()
 
     # --- Figure 2: SCALE_RG_Trajectory.pdf ---
+    # FIX 2: Pure numerical RK integration in exact log-space u = ln(g_pi^2)
+    # Avoids float64 underflow floor bounce at l > 20 with zero analytical patching.
     l_ir_max = np.log(Lam_mid / K_STAR_TODAY)
+
+    def rhs_ir_log(l, y):
+        u, eS2 = y
+        g2 = np.exp(u)
+        du_dl = -2.0 + (g2 / (8.0 * np.pi**2)) / (1.0 - g2 / (48.0 * np.pi**2))
+        deS2_dl = -(eS2**2) / (24.0 * np.pi**2)
+        return [du_dl, deS2_dl]
+
     sol_ir = solve_ivp(
-        lambda l, y: [beta_frg(y[0]), -(y[1]**2) / (24.0 * np.pi**2)],
+        rhs_ir_log,
         [0.0, l_ir_max],
-        [G_MATCH2, 1.0],
+        [np.log(G_MATCH2), 1.0],
         t_eval=np.linspace(0.0, l_ir_max, 500),
         rtol=1e-11,
-        atol=1e-15,
+        atol=1e-13,
     )
     l_ir = sol_ir.t
-    g2_ir = np.maximum(sol_ir.y[0], 1e-90)
+    g2_ir = np.exp(sol_ir.y[0])
     eS2_ir = sol_ir.y[1]
+    assert g2_ir[-1] > 0 and np.all(np.diff(g2_ir) < 0), "IR g_pi^2(l) must decay strictly monotonically"
 
     fig, axs = plt.subplots(1, 2, figsize=(11.2, 4.3), dpi=300)
     axs[0].semilogy(l_ir, g2_ir, color="#1a4da6", lw=2.1, label=r"$g_\pi^2(l)$ (Litim IR Decoupling)")
@@ -305,38 +325,61 @@ def generate_figures(l_uv_grid, g2_uv_grid, dl_mid, Lam_mid):
     plt.close()
 
     # --- Figure 3: SCALE_Phase_Diagram.pdf ---
-    fig, ax = plt.subplots(figsize=(7.6, 5.0), dpi=300)
-    g2_vals = np.linspace(0.5, 130.0, 22)
-    eS2_vals = np.linspace(0.05, 1.6, 18)
-    G2, ES2 = np.meshgrid(g2_vals, eS2_vals)
-    dG = beta_frg(G2)
-    dE = -(ES2**2) / (24.0 * np.pi**2)
-    norm = np.hypot(dG / 40.0, dE / 0.15) + 1e-12
-    ax.quiver(G2, ES2, (dG / 40.0) / norm, (dE / 0.15) / norm, color="#999999", alpha=0.55, width=0.0028)
+    # FIX 3: Plot in the physically consistent (g_pi^2, 1/e_S^2) plane so that
+    # 1/e_S^2 = 0 (c_- = 0) is genuinely the 2-derivative limit, using actual
+    # coupled beta_g2 = (eta_coupled - 2) * g^2 quiver arrows and displaying
+    # the exact coupled L_4 FP-destabilization dome (peak 1/e_S^2 = 2/(45 pi^2) at g^2 = 24 pi^2).
+    fig, ax = plt.subplots(figsize=(8.0, 5.2), dpi=300)
+    g2_vals = np.linspace(4.0, 260.0, 22)
+    inv_eS2_vals = np.linspace(0.001, 0.042, 16)
+    G2, INV_ES2 = np.meshgrid(g2_vals, inv_eS2_vals)
+    ETA_GRID = eta_coupled(G2, 0.0, INV_ES2 / 64.0)
+    dG = (ETA_GRID - 2.0) * G2              # Downward RG flow dg^2/dl
+    dInvE = np.full_like(G2, 1.0 / (24.0 * np.pi**2))  # Downward RG flow d(1/e_S^2)/dl
+    norm = np.hypot(dG / 200.0, dInvE / 0.04) + 1e-12
+    ax.quiver(G2, INV_ES2, (dG / 200.0) / norm, (dInvE / 0.04) / norm,
+              color="#999999", alpha=0.55, width=0.0028)
 
-    ax.scatter([0.0], [0.0], color="#0d8585", s=80, zorder=6, label="IR Gaussian Sink $(0, 0)$")
-    ax.scatter([G_STAR2_LITIM], [0.0], color="#bf1a26", s=85, marker="*", zorder=6, label=r"2-Deriv Litim FP $(12\pi^2, 0)$")
-    ax.scatter([G_STAR2_SHARP], [0.0], color="#d97706", s=65, marker="D", zorder=6, label=r"1-Loop Sharp-Shell FP $(8\pi^2, 0)$")
-    ax.scatter([G_MATCH2], [1.0], color="#1a4da6", s=60, zorder=6, label="Matching Point $(5.0, 1.0)$")
+    # Exact coupled L_4 FP-destabilization boundary (eta_coupled(g^2, 0, c_-) = 2)
+    g2_dome = np.linspace(G_STAR2_LITIM, 265.0, 400)
+    A_arr = g2_dome / (8.0 * np.pi**2)
+    inv_eS2_dome = (4.0 / 5.0) * (16.0 * np.pi**2 / g2_dome**2) * ((4.0 / 3.0) * A_arr - 2.0)
+    ax.plot(g2_dome, inv_eS2_dome, color="#6a1b9a", ls="--", lw=2.0,
+            label=r"Coupled $\mathcal{L}_4$ FP-Destabilization Boundary ($\tilde{\eta}_k = 2$)")
+    ax.fill_between(g2_dome, 0.0, inv_eS2_dome, color="#6a1b9a", alpha=0.10)
 
-    g2_line = np.linspace(1.0, 125.0, 300)
-    A_arr = g2_line / (8.0 * np.pi**2)
-    lhs = (4.0 / 3.0) * A_arr - 2.0
-    valid = lhs > 0
-    eS2_destab = (5.0 / 4.0) * (g2_line[valid]**2 / (16.0 * np.pi**2)) / lhs[valid]
-    ax.plot(g2_line[valid], eS2_destab, color="#6a1b9a", ls="--", lw=1.8, label=r"Coupled $\mathcal{L}_4$ FP-Destabilization Boundary")
+    # Canonical Skyrme coupling line & matching point
+    inv_eS2_canon = 1.0 / (E_S_CANON**2)
+    ax.scatter([0.0], [0.0], color="#0d8585", s=80, zorder=6, label=r"IR Gaussian Sink $(0, 0)$")
+    ax.scatter([G_STAR2_LITIM], [0.0], color="#bf1a26", s=95, marker="*", zorder=6,
+               label=r"2-Deriv Litim FP $(12\pi^2, 0)$")
+    ax.scatter([G_STAR2_SHARP], [0.0], color="#d97706", s=65, marker="D", zorder=6,
+               label=r"1-Loop Sharp-Shell FP $(8\pi^2, 0)$")
+    ax.scatter([G_MATCH2], [inv_eS2_canon], color="#1a4da6", s=65, zorder=6,
+               label=rf"Canonical Matching $(5.0, 1/5.45^2 \approx {inv_eS2_canon:.4f})$")
 
-    ax.set_xlim(-3.0, 132.0)
-    ax.set_ylim(-0.05, 1.65)
+    ax.annotate(
+        r"Max UV-FP survival: $1/e_S^2 = \frac{2}{45\pi^2} \approx 0.0045$",
+        xy=(24.0 * np.pi**2, 2.0 / (45.0 * np.pi**2)),
+        xytext=(135.0, 0.015),
+        fontsize=8.2,
+        color="#4a148c",
+        arrowprops=dict(arrowstyle="->", color="#6a1b9a", lw=1.2),
+    )
+
+    ax.set_xlim(-5.0, 265.0)
+    ax.set_ylim(-0.002, 0.044)
     ax.set_xlabel(r"Dimensionless Chiral Coupling $g_\pi^2 = k^2/F^2(k)$")
-    ax.set_ylabel(r"Quartic Skyrme Coupling $e_S^2$")
-    ax.set_title(r"Global RG Phase Portrait & Coupled $\mathcal{L}_4$ Backreaction Boundary", fontweight="bold")
+    ax.set_ylabel(r"Inverse Quartic Skyrme Coupling $1/e_S^2 = 64 c_-$")
+    ax.set_title(r"Coupled RG Phase Portrait & $\mathcal{L}_4$ UV-FP Destabilization Boundary", fontweight="bold")
     ax.grid(True, alpha=0.25)
-    ax.legend(fontsize=8.2, loc="upper left")
+    ax.legend(fontsize=8.0, loc="upper right")
     plt.tight_layout()
     plt.savefig("SCALE_Phase_Diagram.pdf", dpi=300, bbox_inches="tight")
     plt.close()
-    print("\n[PASS] All SCALE symbolic proofs, +1/2 LW weld, diagnostics, and 3 PDFs generated.")
+
+    print(f"\nIR Check: g_pi^2(l_IR={l_ir_max:.2f}) = {g2_ir[-1]:.3e} | e_S^2(l_IR) = {eS2_ir[-1]:.4f}")
+    print("[PASS] All SCALE symbolic proofs, +1/2 LW weld, diagnostics, and 3 PDFs generated.")
 
 
 if __name__ == "__main__":
